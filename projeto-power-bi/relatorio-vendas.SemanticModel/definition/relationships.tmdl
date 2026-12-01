@@ -1,0 +1,8 @@
+relationship 19dc1f7a-3f13-b2ca-130c-0bbd3ed831e3
+	fromColumn: Venda.Data
+	toColumn: Data.Data
+
+relationship AutoDetected_19c6a5d0-f9af-4a6a-b3f2-0aae280b62b9
+	fromColumn: Venda.Vendedor
+	toColumn: Vendedores.Vendedor
+

@@ -1,0 +1,5 @@
+expression CaminhoBase = "C:\Users\isabe\OneDrive\01 Projetos\analise-vendas-power-bi\dados\base-vendas.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c4e11ecc-dbff-4868-802a-5f019de89b88
+
+	annotation PBI_ResultType = Text
+

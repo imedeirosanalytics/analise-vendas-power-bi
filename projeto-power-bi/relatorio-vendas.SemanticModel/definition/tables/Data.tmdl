@@ -1,0 +1,94 @@
+table Data
+	lineageTag: 5a184875-a172-4020-9428-2657dc31bc76
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 9bc23130-8a89-4588-a16f-353f50315cf7
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Mês
+		dataType: int64
+		formatString: 0
+		lineageTag: 7bc570a8-c7e1-471c-9b13-27839df10ad6
+		summarizeBy: sum
+		sourceColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dia
+		dataType: int64
+		formatString: 0
+		lineageTag: fa6e247b-5118-48f4-92d7-628668b3b39d
+		summarizeBy: sum
+		sourceColumn: Dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b8fad0a-42fb-4289-acfa-c6af680c421d
+		summarizeBy: sum
+		sourceColumn: Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Mês'
+		dataType: string
+		lineageTag: 59af6bc3-647b-4e24-accc-f3925cf63a46
+		summarizeBy: none
+		sourceColumn: Nome do Mês
+		sortByColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Dia'
+		dataType: string
+		lineageTag: a065edc2-e776-4e58-91a5-1ded7239fd46
+		summarizeBy: none
+		sourceColumn: Nome do Dia
+		sortByColumn: 'Dia da Semana'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia da Semana'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1841484e-7616-41da-be0a-31b1408f1474
+		summarizeBy: none
+		sourceColumn: Dia da Semana
+
+		annotation SummarizationSetBy = User
+
+	partition Data = m
+		mode: import
+		source =
+				let
+				    Fonte = Venda,
+				    DataInicial = Date.StartOfYear(List.Min(Fonte[Data])),
+				    DataFinal = Date.EndOfYear(List.Max(Fonte[Data])),
+				    Datas = List.Dates(DataInicial, Duration.Days(DataFinal - DataInicial) + 1, #duration(1, 0, 0, 0)),
+				    Tabela = Table.FromList(Datas, Splitter.SplitByNothing(), {"Data"}),
+				    Tipo = Table.TransformColumnTypes(Tabela, {{"Data", type date}}),
+				    Mes = Table.AddColumn(Tipo, "Mês", each Date.Month([Data]), Int64.Type),
+				    Dia = Table.AddColumn(Mes, "Dia", each Date.Day([Data]), Int64.Type),
+				    Ano = Table.AddColumn(Dia, "Ano", each Date.Year([Data]), Int64.Type),
+				    NomeMes = Table.AddColumn(Ano, "Nome do Mês", each Date.MonthName([Data]), type text),
+				    NomeDia = Table.AddColumn(NomeMes, "Nome do Dia", each Date.DayOfWeekName([Data]), type text),
+				    DiaSemana = Table.AddColumn(NomeDia, "Dia da Semana", each Date.DayOfWeek([Data], Day.Monday) + 1, Int64.Type)
+				in
+				    DiaSemana
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

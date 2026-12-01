@@ -1,0 +1,33 @@
+table Vendedores
+	lineageTag: 2c76da60-7cc1-4247-a21c-870bbd0559d6
+
+	column Vendedor
+		dataType: string
+		lineageTag: 1066a419-6b17-48ac-af63-61cd103181d5
+		summarizeBy: none
+		sourceColumn: Vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gênero
+		dataType: string
+		lineageTag: f215d239-cf0e-4657-89dc-1925912e3a45
+		summarizeBy: none
+		sourceColumn: Gênero
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Vendedores = m
+		mode: import
+		source =
+				let
+				    Fonte = Venda,
+				    Vendedores = Table.Distinct(Table.SelectColumns(Fonte, {"Vendedor"})),
+				    #"Personalização Adicionada" = Table.AddColumn(Vendedores, "Gênero", each if List.Contains({"Ana", "Carla", "Eduarda"}, [Vendedor]) then "Fem" else "Masc", type text)
+				in
+				    #"Personalização Adicionada"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
